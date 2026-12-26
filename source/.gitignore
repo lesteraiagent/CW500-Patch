@@ -1,0 +1,18 @@
+# Only the reviewed source files and documentation belong in this project.
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/驗證紀錄.md
+!/LICENSE.md
+!/build.cmd
+!/verify.cmd
+!/src/
+!/src/cw500.c
+!/src/Recipe.cs
+!/src/Window.cs
+!/src/Installer.cs
+!/src/Profile.cs
+!/src/Runtime.sha256
+!/tests/
+!/tests/Verify.cs

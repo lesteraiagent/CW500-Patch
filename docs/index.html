@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rLdW7fQu3NWhpHkfrR6fS4KsMYAR+QQmtpnXgHhZxEk='; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CW500 雙攝補丁 1.6 ｜ 四格獨立回放實測</title>
+<style>
+:root{--paper:#faf9f5;--ink:#132d31;--teal:#00695d;--muted:#486164;--line:#ccd5d0;--light:#e8f2ee;--mark:#f3b772}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.88 system-ui,"Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+a{color:var(--teal);text-underline-offset:4px}a:focus-visible,summary:focus-visible{outline:3px solid #d57219;outline-offset:5px}
+.wrap{width:min(1080px,91%);margin:auto}header{border-bottom:1px solid var(--line)}
+header .wrap,nav,.links,.brand,footer{display:flex;align-items:center;justify-content:space-between;gap:22px}
+header .wrap{min-height:72px}.brand{gap:11px;font-size:16px;font-weight:740}.symbol{display:grid;grid-template-columns:repeat(2,10px);gap:3px}.symbol i{height:10px;background:var(--teal);border-radius:2px}.symbol i:last-child{background:#c25b22}
+nav a{font-size:15px;text-decoration:none;font-weight:650}nav a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.12fr 1fr;gap:6%;align-items:center;padding:64px 0 54px}
+.kicker{margin:0 0 12px;letter-spacing:.1em;font-size:14px;font-weight:700;color:var(--teal)}
+h1,h2,h3{line-height:1.36;text-wrap:balance}h1{font-size:clamp(38px,4.3vw,57px);margin:0 0 20px;letter-spacing:-.025em}
+p{margin:0 0 15px} .lead{color:var(--muted);font-size:18px}.links{justify-content:flex-start;flex-wrap:wrap;gap:18px;margin-top:23px;font-size:16px}
+.btn{color:white;background:var(--teal);font-weight:700;display:inline-flex;align-items:center;gap:10px;border-radius:7px;padding:11px 20px;text-decoration:none}
+.btn:hover{background:#004b44}.fine,figcaption{font-size:14px;color:var(--muted);line-height:1.7;margin:11px 0 0}
+figure{margin:0}.view{background:#123236;color:#f6fcfa;padding:16px;border-radius:14px;box-shadow:0 14px 27px #16403714}
+.toolbar{font-size:14px;display:flex;justify-content:space-between;margin-bottom:10px;color:#c3dbd4}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cell{background:#1d4345;padding:12px;border-radius:6px;min-width:0}
+.title{font-weight:650;font-size:15px;display:flex;gap:6px;align-items:center;justify-content:space-between}
+.mode{color:#a1f2c4;font-size:13px}.rec .mode{color:var(--mark)}
+.cell svg{display:block;width:100%;max-height:76px;margin:6px auto;color:#a9d5ca}.rec svg{color:var(--mark)}
+.ticks{height:9px;background:repeating-linear-gradient(90deg,#a5d5c558 0 1px, transparent 1px 5%);border-top:2px solid #6e9994;position:relative}
+.ticks:after{content:"";height:15px;position:absolute;top:-5px;left:97%;width:3px;background:#96efbd}.rec .ticks:after{left:var(--pos);background:var(--mark)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:22px 0;border-block:1px solid var(--line)}
+.stats div{text-align:center;font-size:15px;color:var(--muted)}.stats div+div{border-left:1px solid var(--line)}.stats strong{display:block;color:var(--ink);line-height:1.35;font-size:26px;font-variant-numeric:tabular-nums}
+article,.download{max-width:790px;margin:45px auto 60px}h2{font-size:27px;margin:42px 0 17px}h3{font-size:20px;margin-top:25px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums;margin:17px 0 23px}
+th{background:var(--light);text-align:left}td,th{padding:11px 13px;border-bottom:1px solid var(--line)}tbody tr:nth-child(odd){background:#ffffff90}
+.download{border-top:2px solid var(--ink)}.box{background:var(--light);padding:23px;border-radius:10px;margin:24px 0}.hash{font:14px/1.7 Consolas,monospace;overflow-wrap:anywhere;display:block;margin-top:8px;user-select:all}
+details{border-bottom:1px solid var(--line);font-size:16px}summary{cursor:pointer;padding:17px 0;font-size:18px;font-weight:700}details h2{font-size:22px;margin-top:28px}
+.scroller{overflow-x:auto}details table{white-space:nowrap}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#e7eeeb}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--muted);padding:20px 0 38px}ul,ol{padding-left:1.5em}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:30px;padding:38px 0}.hero figure{width:min(100%,540px);margin:auto}h1 br{display:none}h1{font-size:37px}}
+@media(max-width:580px){body{font-size:16px}.lead{font-size:16px}nav{gap:9px}nav a{font-size:14px}header .wrap{gap:6px;min-height:60px;flex-wrap:wrap}.brand{font-size:14px;gap:7px}h1{font-size:36px}h1 br{display:block}.view{padding:10px}.cell{padding:9px}.cell svg{max-height:58px}.title{font-size:14px}.mode{font-size:12px}.stats strong{font-size:19px}.stats div{font-size:13px}.stats div{padding:0 6px}th,td{padding:8px 5px}table{font-size:13px}h2{font-size:23px}.box{padding:16px}.links{gap:12px}.kicker{letter-spacing:.04em}}
+@media print{header nav,.btn,.links,footer,.download{display:none}body{font-size:11pt;background:white}figure,table,.stats{break-inside:avoid}h2{break-after:avoid}.hero{padding:1em 0}.view,th{print-color-adjust:exact}.wrap{width:100%}}
+
+.shot img,.demo video{display:block;width:100%;height:auto;border-radius:8px}
+.shot{display:block;position:relative;overflow:hidden;border-radius:8px;box-shadow:0 5px 20px #16342f18}
+.shot:focus-visible{outline:3px solid #d57219}
+.shot span{position:absolute;right:10px;bottom:10px;border-radius:4px;background:#102c2fdf;color:#fff;padding:3px 11px;font-size:14px}
+.demo{max-width:970px;margin:48px auto}.demo h2{margin-bottom:8px}.demo video{background:#111e20;aspect-ratio:1296/900}
+.chapters{display:flex;gap:6px 18px;flex-wrap:wrap;margin:12px 0;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chapters b{color:var(--teal)}.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.shots img{aspect-ratio:1.6;object-fit:contain;background:#132d31}.shots strong{color:var(--ink);display:block;font-size:16px}
+.demo h3{margin:28px 0 14px}.demo .fine{margin:0 0 15px}.demo>a{font-size:15px}
+@media(max-width:680px){.shots{grid-template-columns:1fr}.demo{margin:30px 0}.chapters{font-size:13px;gap:4px 12px}.demo h2{font-size:22px}}
+@media print{.demo video,.chapters,.demo>a,.shot span{display:none}}
+
+.language{display:flex;gap:4px;align-items:center;background:#e8eee9;border-radius:8px;padding:4px}
+.language a{color:#335354;font-size:14px;line-height:1.5;text-decoration:none;white-space:nowrap;padding:6px 10px;border-radius:6px}
+.language a[aria-current]{background:#08685d;color:white;font-weight:700}
+.language a:hover{box-shadow:0 0 0 1px #08685d}.privacy{border-left:4px solid #bd622e;background:#f4eee3;padding:14px 20px;margin:18px 0 20px;font-size:16px}.privacy strong{color:#873d14}.privacy p{margin:4px 0 0;line-height:1.68}
+:lang(en) .hero h1{font-size:clamp(36px,4.2vw,53px);line-height:1.14}:lang(en) article{line-height:1.68}
+@media(max-width:840px){header .wrap{flex-wrap:wrap;gap:9px;padding:10px 0}.language{width:100%;justify-content:space-around}.language a{text-align:center;flex:1}.privacy{font-size:15px;padding:12px}nav a{font-size:13px}nav{gap:9px}}
+@media print{.language{display:none}}</style><style>body>header{position:sticky;top:0;z-index:10;background:var(--paper,#fff)}#player{scroll-margin-top:98px;max-height:68vh;background:#102426}@media(max-width:760px){#player{scroll-margin-top:146px}}</style><style>.brand a{color:inherit;text-decoration:none;font-size:14px}header .brand{flex-wrap:wrap}#guide,#demo,#files,#results{scroll-margin-top:110px}@media(max-width:760px){header .brand{font-size:0;gap:0}header .brand .symbol{display:none}}</style></head>
+<body id="top"><header><div class="wrap"><div class="brand"><a href="https://github.com/lesteraiagent/CW500-Patch/blob/main/README.md">← README</a> <span class="symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></span>CW500 雙攝研究</div><nav><a href="#demo">影片</a><a href="#results">實測結果</a><a href="#files">原始碼</a></nav><div class="language"><a href="index.html" lang="zh-Hant-TW" aria-current="page">繁體中文</a><a href="zh-CN.html" lang="zh-CN">简体中文</a><a href="en.html" lang="en">English</a></div></div></header>
+<main class="wrap"><section class="hero"><div><div class="kicker">WINDOWS ／ 非官方相容性研究　1.6</div>
+<h1>兩台 CW500，<br>四格獨立回放</h1>
+<p class="lead">回看固定鏡頭剛才拍到的片段，同時保留雲台的即時畫面。每格都有自己的記憶卡時間軸。</p>
+<div class="links"><a class="btn" href="#demo">▶　看實機操作 · 1:50</a><a href="#files">原始碼與授權</a></div>
+<p class="fine">需自行編譯，僅適用於 IMI Camera 1.7.9.2 x86。</p></div>
+<figure><a class="shot" href="media/live.jpg" target="_blank" rel="noopener"><img src="media/live.jpg" width="1296" height="810" alt="IMI 雙攝版的四格即時畫面，每列左側為雲台鏡頭、右側為固定鏡頭"><span>放大實拍截圖 ↗</span></a><figcaption>1.6 實機擷取 · 同一列來自同一台攝影機，左側是雲台，右側是固定鏡頭。</figcaption></figure></section>
+<div class="stats"><div><strong>4 格</strong>獨立時間軸</div><div><strong>35 分 10 秒</strong>兩輪觀察合計</div><div><strong>0 次</strong>手動重連</div></div>
+<section class="demo" id="demo">
+<p class="kicker">CW500　／　實機操作</p>
+<h2>轉動雲台，再從記憶卡回看這一刻</h2>
+<p>留意左下格的樹和牆面。鏡頭向右轉動後，再往回轉。稍後拖曳時間軸，就能從錄影裡再看到同一段動作。</p>
+<aside class="privacy"><strong>畫面遮蔽說明</strong><p>為保護住家隱私，影片與截圖以色塊遮住帳號、房間與設備名稱及畫面上的部分日期。模糊處包括室內包裹標籤、紙箱與部分雜物，以及戶外鄰宅、牆面設備和部分路面。保留了鏡頭類別、時分秒、控制列及時間軸，方便比對操作。這些模糊區域是後製處理，與攝影機畫質無關。</p></aside><video id="player" controls playsinline preload="metadata" poster="media/ptz.jpg" aria-label="實機操作示範，含操作字幕與攝影機環境音" src="media/cw500-demo.mp4">瀏覽器無法播放時，請下載下方影片。</video>
+<div class="chapters"><span><b>00:07</b> 開啟環境音</span><span><b>00:14</b> 雲台轉動</span><span><b>00:29</b> 單格放大</span><span><b>00:36</b> 選取錄影</span><span><b>01:08</b> 雙路回放</span><span><b>01:31</b> 返回即時</span></div>
+<p class="fine">兩段實錄剪接，省略部分操作間隔與等待時間。影片保留攝影機環境音並調整音量，靜音和部分緩衝期間沒有聲音。黃色游標依錄製時的位置標示。錄影保留原有介面文字。</p>
+<a href="media/cw500-demo.mp4" download>下載含聲音的 MP4 影片</a>
+<h3>操作截圖 · 點圖看原尺寸</h3>
+<div class="shots">
+<figure><a class="shot" target="_blank" rel="noopener" href="media/ptz.jpg"><img src="media/ptz.jpg" alt="左下格浮出雲台方向鍵與音量鍵"></a><figcaption><strong>01　雲台控制</strong>滑鼠移進左下格，直接操作方向鍵。</figcaption></figure>
+<figure><a class="shot" target="_blank" rel="noopener" href="media/seek.jpg"><img src="media/seek.jpg" alt="放大單格並在時間軸選取 13:46:12"></a><figcaption><strong>02　單格選時</strong>放大雲台格，拖動時間軸至 13:46:12。</figcaption></figure>
+<figure><a class="shot" target="_blank" rel="noopener" href="media/dual.jpg"><img src="media/dual.jpg" alt="上排是即時影像，下排兩個鏡頭同時播放不同時間的錄影"></a><figcaption><strong>03　兩路獨立回放</strong>上排仍是即時畫面，下排兩格各播不同時間。</figcaption></figure>
+</div>
+</section>
+<article id="report"><h2>研究緣起</h2><p>我最初在電腦上用原版 IMI Camera 時，程式認不出小米 CW500 雙攝攝影機。我手動調整設定後，終於能看到雲台鏡頭的畫面，固定鏡頭卻還是看不到。我想沿用熟悉的操作方式，在同一個視窗裡看到兩個鏡頭，也能分別回放各自的記憶卡錄影。這就是我開始研究 CW500 雙攝補丁的原因。</p>
+<p>CW500 雙攝補丁 1.6 讓兩台攝影機各佔一列。左邊是雲台，右邊是固定鏡頭。移到哪一格，工具列就在哪一格出現。拖動該格的時間軸，可以查看它自己的記憶卡錄影，按「實時」就回到現場。</p>
+<h2>為什麼每一格都要有自己的時間軸</h2>
+<p>同一台攝影機的兩個鏡頭，錄影片段的起點和最新可用時間可能不同。1.6 為每格保留自己的錄影清單、播放進度和影音緩衝。某格資料不足時，該格暫停補資料，其他格仍可繼續播放。</p>
+<p>同一台攝影機的兩路仍會共用設備資源。建議先讓四格即時畫面穩定約 30 秒，再選固定鏡頭的錄影。等它穩定播放至少 30 秒後，再操作同機雲台格。等待期間重新拖曳，程式會保留最後一次選擇。</p>
+<h2 id="results">四格遠端回放實測</h2>
+<p>測試在同一台 Windows 電腦進行，使用兩台 CW500 雙攝與 IMI 內建硬體加速。兩輪選取不同錄影時段，等四格都開始播放才計時。兩輪之間先全部返回即時，至少等候兩分鐘。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>測試</th>
+<th style="text-align:right">四格共同觀察時間</th>
+<th style="text-align:right">各格跨檔合計</th>
+<th style="text-align:right">各格重緩衝合計</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一輪</td>
+<td style="text-align:right">17 分 10 秒</td>
+<td style="text-align:right">68 次</td>
+<td style="text-align:right">12 次</td>
+</tr>
+<tr>
+<td>第二輪</td>
+<td style="text-align:right">18 分 00 秒</td>
+<td style="text-align:right">70 次</td>
+<td style="text-align:right">8 次</td>
+</tr>
+</tbody>
+</table></div>
+<p>兩輪都沒有手動重連。每輪結束後，四格都逐一返回即時並確認靜音。從各格收到第一個錄影封包到送出第一張播放影格，約需 <strong>23.19 至 24.53 秒</strong>，連線和等待錄影清單的時間另計。</p>
+<p>兩輪共記錄 20 次個別重緩衝。多格等待時間可能重疊，這個數字無法換算成整個視窗暫停多久。第一輪等待最多的 B 固定格，在 17 分 10 秒的觀察中實際前進約 15 分 41 秒。</p>
+<h2>預先緩衝能改善多少</h2>
+<p>另外做了兩次各 180 秒的短測。對照組使用 1.4 雙攝分流搭配 IMI 原廠播放核心，以便同時測量四格。完全未修改的 IMI 無法直接列出這四格。兩組分開執行，網路狀況可能不同。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>畫面</th>
+<th style="text-align:right">對照組畫面前進</th>
+<th style="text-align:right">1.6 收到的影像長度</th>
+<th style="text-align:right">1.6 畫面前進</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 雲台</td>
+<td style="text-align:right">175 秒</td>
+<td style="text-align:right">174.4 秒</td>
+<td style="text-align:right">180 秒</td>
+</tr>
+<tr>
+<td>A 固定</td>
+<td style="text-align:right">169 秒</td>
+<td style="text-align:right">171.6 秒</td>
+<td style="text-align:right">180 秒</td>
+</tr>
+<tr>
+<td>B 雲台</td>
+<td style="text-align:right">175 秒</td>
+<td style="text-align:right">168.9 秒</td>
+<td style="text-align:right">180 秒</td>
+</tr>
+<tr>
+<td>B 固定</td>
+<td style="text-align:right">171 秒</td>
+<td style="text-align:right">167.2 秒</td>
+<td style="text-align:right">180 秒</td>
+</tr>
+</tbody>
+</table></div>
+<p>以 B 固定格為例，180 秒內只收到約 167.2 秒的影像。起播前存下的資料，足以補上這次約 12.8 秒的差距。當接收速度長時間跟不上播放速度，預存仍會用完。1.6 會讓該格等候，補足後再以 1 倍速接續。</p>
+<p>本次只測了兩台 CW500。上述兩輪長測沒有另測其他型號、實際轉動雲台、長時間斷線或本機錄影。頁首的雲台示範另行錄製。這些結果也不足以判斷速度受限於讀卡、網路或中繼服務。</p>
+<h2>版本與使用範圍</h2>
+<p>這是個人非商業相容性研究，與小米及 IMILAB 無官方合作關係。原始碼包採用個人非商業授權（Source Available），內含建置說明、授權與逐格驗證紀錄。包內沒有已編譯工具、原廠程式或使用者的監控資料。</p>
+<p>工具僅適用於指定的 <strong>IMI Camera 1.7.9.2 Windows x86</strong>。使用者須自行合法取得相符版本，並確認有權進行相關操作。自行建置後，工具會另建一份未經原廠簽章的修改副本，保留原安裝目錄。使用此副本登入前，請先評估是否信任這個版本。</p>
+<p>授權只涵蓋作者有權提供的內容。請勿轉載、販售、提供代裝服務或散布編譯產物。回報問題時，請只描述版本、操作步驟與去識別化的錯誤訊息。請勿貼出帳號、裝置識別碼、原始日誌或攝影機畫面。權利人如有疑慮，可透過發布平台的聯絡管道提出相關檔名與權利說明。</p>
+</article>
+<section id="files" class="download"><h2>原始碼與授權</h2><p>壓縮檔內有 14 個文字檔。解壓縮後先讀 README.md 和 LICENSE.md，再決定是否建置。原廠程式須自行取得。</p>
+<div class="box"><a class="btn" href="CW500-Patch-1.6-source.zip" download>下載 1.6 原始碼　77.3 KiB</a>
+<p class="fine">CW500-Patch-1.6-source.zip · 79,205 位元組<br><a href="SHA256SUMS.txt" download>下載 SHA-256 核對清單</a></p><code class="hash">6a9e6b9fedb260b0003f25ab3b673bfaab1901a4965ac5bab78e42bf66cbf2f9</code></div>
+<details name="doc" id="license"><summary>個人非商業使用授權</summary><span id="license-text"></span><p>本專案採用原始碼可閱（Source Available）的個人非商業授權。公開版本提供原始碼與文件，未附已編譯的工具、安裝包或修補後的執行檔。</p>
+<p>本授權只適用於提供者有權授權的原創程式碼與自撰文件。以下條款也適用於這些內容的副本、私人修改版及自行建置的工具中屬於提供者的部分。另有授權標示的材料適用其各自的條款。</p>
+<h2>允許的個人用途</h2>
+<p>為本人非商業使用、個人研究或安全審查，你可以下載公開的原始碼與文件，在自己有權使用的電腦上閱讀、複製、私人修改、建置及測試，並在本機安裝及執行自行建置的工具。請在副本與私人修改版中保留本授權聲明。</p>
+<h2>商業使用與再散布限制</h2>
+<p>除下節所述的平台權利及依法不得排除的權利外，未經提供者事先書面同意，不得從事下列行為。</p>
+<ul>
+<li>販售、轉售本授權涵蓋的內容，或就下載、使用、安裝、代裝、修改、維護或支援收取費用。</li>
+<li>利用這些內容透過付費牆、廣告、贊助或其他方式營利，或將其用於工作、客戶服務、商業服務或營利組織的業務。</li>
+<li>以公開或私下方式向他人再散布、轉傳、上傳、鏡像或再授權原始碼、文件、副本或修改版。即使免費，也不得向他人提供以這些內容建置的二進位檔、安裝包或補丁。</li>
+</ul>
+<h2>託管平台的必要權利</h2>
+<p>本授權保留託管平台適用的服務條款要求提供者授予平台或其他使用者的權利。若條款涵蓋在平台上檢視專案或建立分支（fork），其範圍依該條款而定。本授權未因此另行授予在平台外散布、營利或再授權的權利。</p>
+<h2>原廠與其他第三方的權利</h2>
+<p>使用本工具若涉及 IMI Camera 或其他第三方軟體，請自行透過合法管道取得原版，並在操作前確認相關授權條款及適用法律允許預定用途。本授權不授予取得、安裝、執行、複製、修改、修補或散布原廠軟體及其修改版的權利，也不授予任何第三方程式、韌體、資產、文件或商標的權利。提供者就本專案給予的書面同意也無法代替第三方的許可。</p>
+<p>本專案為非官方的個人相容性研究，未獲小米（Xiaomi）、IMI 或相關權利人贊助或背書。相關名稱及商標僅用於識別產品，權利歸各自權利人所有。</p>
+<h2>免責聲明</h2>
+<p>本專案依現況提供。在適用法律允許的範圍內，提供者不作任何明示或默示保證，也不對因使用或無法使用本專案而生的損害負責。本聲明不排除依法不得排除的權利或責任。</p>
+<h2>其他許可與權利人聯絡方式</h2>
+<p>如需超出本授權範圍的許可，請透過取得本專案時的原聯絡管道聯繫提供者，事先取得書面同意。權利人如對專案內容有疑慮，可經相同管道提供權利說明及涉及的檔案名稱，以便核實與處理。請勿附上帳號密碼、攝像機畫面或其他私人資料。</p>
+</details><details name="doc" id="validation"><summary>逐格數據與驗證紀錄</summary><span id="validation-text"></span><h2>使用結論</h2>
+<p>在這台 Windows 電腦、兩台 CW500 雙攝與 IMI 內建硬體加速下，四格可以固定 1 倍速回放，資料不足時個別暫停，補足後自動繼續。實測起播 23.19～24.53 秒，從收到該格錄影首包算到首張播放影格送繪。連線、更新索引、等待相機回覆另計。無法保證全程不頓或所有電腦都有相同表現。</p>
+<p>第一輪同時觀察 17 分 10 秒，第二輪 18 分鐘。兩輪選取不同的錄影時段，先等固定鏡頭穩定再操作同機的雲台格。開始計時時四格都已播放，兩輪之間全部返回即時並至少等候兩分鐘。扣除重緩衝後，最短的一格實際前進 15 分 41 秒。全程沒有手動重連，兩輪結束都逐格點「實時」，確認即時影格增加、時間回到當下、四格靜音。</p>
+<h2>每格回放結果</h2>
+<p>下表以秒計，跨檔按實際收到的錄影檔案切換計數。送繪進度以新影格的播放時間戳計，未含重緩衝。重緩衝次數與總時間只計該格，四格的等待可能重疊。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>輪次</th>
+<th>畫面</th>
+<th style="text-align:right">起播</th>
+<th style="text-align:right">送繪進度</th>
+<th style="text-align:right">跨檔</th>
+<th style="text-align:right">補資料次數</th>
+<th style="text-align:right">補資料總秒數</th>
+<th style="text-align:right">送繪張數</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A 雲台</td>
+<td style="text-align:right">23.19</td>
+<td style="text-align:right">965.72</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">64.50</td>
+<td style="text-align:right">18978</td>
+</tr>
+<tr>
+<td>1</td>
+<td>A 固定</td>
+<td style="text-align:right">24.00</td>
+<td style="text-align:right">962.55</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">67.69</td>
+<td style="text-align:right">18978</td>
+</tr>
+<tr>
+<td>1</td>
+<td>B 雲台</td>
+<td style="text-align:right">24.50</td>
+<td style="text-align:right">989.05</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">40.89</td>
+<td style="text-align:right">19463</td>
+</tr>
+<tr>
+<td>1</td>
+<td>B 固定</td>
+<td style="text-align:right">24.53</td>
+<td style="text-align:right">941.34</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">88.47</td>
+<td style="text-align:right">18378</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A 雲台</td>
+<td style="text-align:right">23.48</td>
+<td style="text-align:right">1037.89</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">42.25</td>
+<td style="text-align:right">20506</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A 固定</td>
+<td style="text-align:right">23.19</td>
+<td style="text-align:right">1036.13</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">43.83</td>
+<td style="text-align:right">20542</td>
+</tr>
+<tr>
+<td>2</td>
+<td>B 雲台</td>
+<td style="text-align:right">24.53</td>
+<td style="text-align:right">1059.35</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">20.83</td>
+<td style="text-align:right">20962</td>
+</tr>
+<tr>
+<td>2</td>
+<td>B 固定</td>
+<td style="text-align:right">23.78</td>
+<td style="text-align:right">1014.80</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">65.06</td>
+<td style="text-align:right">19962</td>
+</tr>
+</tbody>
+</table></div>
+<p>一般播放的媒體時鐘與 Windows 單調時鐘按 1:1 前進。抽查每個連續播放區間的時鐘，最大計算差 0 毫秒。原錄影的時鐘可能跳秒，因此監看畫面上的時間不等於實際的播放長度。播放速度不變，換檔、重緩衝與有聲格對時都可能短暫停留。</p>
+<h2>影音同步與聲音</h2>
+<p>音訊輸出一次只開一格，第一輪各觀察 228 秒，第二輪各 238 秒。Windows 程式音量計只計數值，不記錄影音。所有格都量到聲音。非零次數包含原本有聲的取樣，分母包含靜音片段和補資料時間。音量計不能驗證聲音內容。</p>
+<p>以下誤差及間隔單位均為毫秒，讀值是時間戳差的絕對值。排程差取送繪時間戳與經過校正的聲音時鐘之差，原始差則與未平滑的 Qt 音訊位置估算值比較，兩者均按 Windows 已排隊的音訊量估算。僅在開聲超過約 650 毫秒、時鐘可用且影格更新時量測。沒有用外部設備量測螢幕亮起或喇叭發聲的時刻，缺幀停留時也可能感到較大的誤差。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>輪次</th>
+<th>畫面</th>
+<th style="text-align:right">音量非零／總取樣</th>
+<th style="text-align:right">排程差峰值</th>
+<th style="text-align:right">原始差峰值</th>
+<th style="text-align:right">原始差逾 100／取樣</th>
+<th style="text-align:right">正常播放最大換幀間隔</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A 雲台</td>
+<td style="text-align:right">7343／7343</td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">43</td>
+<td style="text-align:right">0／4623</td>
+<td style="text-align:right">204</td>
+</tr>
+<tr>
+<td>1</td>
+<td>A 固定</td>
+<td style="text-align:right">7290／7290</td>
+<td style="text-align:right">58</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">0／4581</td>
+<td style="text-align:right">203</td>
+</tr>
+<tr>
+<td>1</td>
+<td>B 雲台</td>
+<td style="text-align:right">6727／7375</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">177</td>
+<td style="text-align:right">8／4214</td>
+<td style="text-align:right">859</td>
+</tr>
+<tr>
+<td>1</td>
+<td>B 固定</td>
+<td style="text-align:right">6684／7325</td>
+<td style="text-align:right">49</td>
+<td style="text-align:right">386</td>
+<td style="text-align:right">31／4104</td>
+<td style="text-align:right">813</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A 雲台</td>
+<td style="text-align:right">7632／7632</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">71</td>
+<td style="text-align:right">0／4778</td>
+<td style="text-align:right">141</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A 固定</td>
+<td style="text-align:right">6965／7700</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">155</td>
+<td style="text-align:right">6／4342</td>
+<td style="text-align:right">235</td>
+</tr>
+<tr>
+<td>2</td>
+<td>B 雲台</td>
+<td style="text-align:right">7487／7502</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">129</td>
+<td style="text-align:right">4／4721</td>
+<td style="text-align:right">640</td>
+</tr>
+<tr>
+<td>2</td>
+<td>B 固定</td>
+<td style="text-align:right">6918／7697</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">170</td>
+<td style="text-align:right">5／4244</td>
+<td style="text-align:right">391</td>
+</tr>
+</tbody>
+</table></div>
+<p>共 35814 筆送繪排程差，超過 100 毫秒有 0 筆。原始差 35607 筆中，54 筆超過 100 毫秒。正常播放有 39 次換幀間隔超過 200 毫秒，最長 859 毫秒，不含程式主動重緩衝。第一輪 B 雲台觀察到原始影格時間戳相隔 847 毫秒，最大換幀間隔 859 毫秒。第二輪 B 雲台和固定格開聲時，缺音處分別保留了約 0.63 和 5.06 秒靜音（各格累計）。原錄影沒有影格的時間不會補造畫面。</p>
+<p>另約每 0.2 秒抽查待播封包，排除跨檔或無法配對的資料後，有 39121 組可比對。以該格音訊及影像的排程時間各自減去原檔相對時間，比對換算起點。最大差 74 毫秒，共 0 筆超過 100 毫秒。這項檢查可找出前一個檔案造成的累積錯位，也不能判斷攝影機拍攝時是否聲畫相符。另每秒只在記憶體比對各格局部像素變化，工具列與狀態提示也能使像素改變。</p>
+<h2>原廠播放核心對照與重緩衝</h2>
+<h3>對照方法</h3>
+<p>兩組都用同一台 Windows 電腦遠端回放 A、B 兩台 CW500 的記憶卡錄影。兩組分開執行，均開啟 IMI 硬體解碼，四格同時回放並靜音。為了讓每台的雲台與固定鏡頭都能各佔一格，對照組沿用 1.4 雙攝版的鏡頭分流與固定鏡頭篩選，交由 IMI Camera 1.7.9.2 原廠播放核心處理。未修改的原廠安裝版無法直接列出這四格，因此本次對照只涵蓋上述組合。1.6 組則啟用預緩衝、提前解碼及固定 1 倍速排程。</p>
+<p>各組在四格起播後觀察 180 秒，以畫面上的錄影時間變化計算播放進度。另以對照組各格的錄影起點對齊 1.6 的接收紀錄，觀察約 180 秒內收到的影音時間戳前進量。接收與播放分開計時，預存會讓畫面落後於最新收到的資料。兩組執行時間不同，網路狀況也可能不同。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>畫面</th>
+<th style="text-align:right">原廠核心接收（秒）</th>
+<th style="text-align:right">原廠核心畫面（秒）</th>
+<th style="text-align:right">1.6 接收影像（秒）</th>
+<th style="text-align:right">1.6 接收音訊（秒）</th>
+<th style="text-align:right">1.6 畫面（秒）</th>
+<th style="text-align:right">1.6 接收跨檔次數</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 雲台</td>
+<td style="text-align:right">175</td>
+<td style="text-align:right">175</td>
+<td style="text-align:right">174.411</td>
+<td style="text-align:right">174.360</td>
+<td style="text-align:right">180</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>A 固定</td>
+<td style="text-align:right">168</td>
+<td style="text-align:right">169</td>
+<td style="text-align:right">171.569</td>
+<td style="text-align:right">171.560</td>
+<td style="text-align:right">180</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>B 雲台</td>
+<td style="text-align:right">176</td>
+<td style="text-align:right">175</td>
+<td style="text-align:right">168.912</td>
+<td style="text-align:right">168.840</td>
+<td style="text-align:right">180</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>B 固定</td>
+<td style="text-align:right">171</td>
+<td style="text-align:right">171</td>
+<td style="text-align:right">167.228</td>
+<td style="text-align:right">167.200</td>
+<td style="text-align:right">180</td>
+<td style="text-align:right">3</td>
+</tr>
+</tbody>
+</table></div>
+<p>對照組的接收時間與兩組的畫面時間以整秒讀取。1.6 的接收時間按影音時間戳換算至毫秒。四格在 1.6 的短測中各前進 180 秒，重緩衝皆為 0 次。靜音時仍可量測收到的音訊長度，實際開聲與同步結果請見前面的「影音同步與聲音」。</p>
+<h3>長時間回放的影響</h3>
+<p>B 固定鏡頭在約 180 秒內收到 167.228 秒影像及 167.200 秒音訊。若以 1 倍速連續播放 180 秒，約需動用 12.8 秒的預存。這是依接收量估算的差額。起播目標約 23 秒，若接收速度持續偏低，預存僅能暫時補足差額。</p>
+<p>有音訊時，1.6 以聲音和畫面中可播放時間較短的一路判斷剩餘量。接近用完時，該格會先讓已送出的音訊播完，保留未播資料，等補足後再按 1 倍速接續。這樣能維持影音對時，避免靠放慢速度或跳過錄影來追趕進度。</p>
+<p>「每格回放結果」的兩輪長測與本次 180 秒對照分開統計。第一輪四格共 12 次重緩衝，第二輪共 8 次，合計 20 次，依各格等待秒數估算平均每次約 21.7 秒。多格可能同時在等，因此各格等待秒數相加不能代表整個視窗停住的時間。若縮短單次等待，可補回的錄影較少，接收速度不變時可能增加暫停次數。</p>
+<p>對照組的接收與畫面進度也落後於實際經過時間。這次僅量到電腦端收到與播放的進度，無法分別量出相機讀卡、相機端無線網路與上傳、跨網傳輸或中繼的耗時。無法據此認定攝影機故障或原廠設定了固定速限。</p>
+<h2>開發期間發現的問題</h2>
+<p>早期測試在高負載下，軟體解碼逐漸落後。另一版等到緩衝已空才停，未平滑的時鐘差一度達 969 毫秒。改成接近消耗完之前先讓已送出的聲音和對應影像播完。再測時發現 B 的部分檔案音訊較短，舊換算方式會把下一段聲音提前，並逐檔累積。現改為共用檔案起點，保留實際影像尾端，遇到能判定的缺音，將等長靜音提前交給音效裝置。靜音不會補回缺失的聲音。上述未通過版本均未列入正式兩輪。另一次切換測試版後 B 固定格曾需點一次播放，正式兩輪使用的同一次啟動則自動連上四格。</p>
+<h2>建置及隔離驗證</h2>
+<ul>
+<li>本機以 Zig 0.14.1 與 Windows .NET Framework 建置。兩種工具分別套用至指定原廠檔，產生完全相同的主程式、型號表與相依清單。正式實機測試只執行這份相同雜湊的主程式，沒有分別把兩個工具安裝到正在使用的桌面目錄。</li>
+<li>離線測試使用實作中的封包、排程、音訊和送繪程式搭配模擬設備。涵蓋 150,000 次不規則時鐘步進和計時器回繞、4 格跨檔、補資料、取消及清空。8 個換檔案例包含單邊少 4,124 毫秒，後續 5 檔起點均對齊，真實樣本逐位元組維持相同。</li>
+<li>隔離環境核對 559 項相依元件。兩種工具全新安裝後，排除個別安裝紀錄的 566 檔逐一一致。測試重複套用、1.3、1.4、1.5 升級、升級中斷後的舊紀錄處理和重複還原。保留既有設定、使用者新增的測試檔案，還原後沒有遺留測試捷徑。</li>
+<li>只測這兩台 CW500。這次沒有另測其他型號、實際移動雲台、無限期播放、長時間斷線或本機錄影。工具未簽章。請保留合法取得的原廠安裝。</li>
+</ul>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>主程式</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原版</td>
+<td><code>3bfa177157e3e9d1493a903cc20a6f354b32f6ea27f1761bd280a1d660f05e9e</code></td>
+</tr>
+<tr>
+<td>雙攝 1.6</td>
+<td><code>cab4b60d750ffd3520a8ecf0ca322cce55e5b3d50653022c59881fb96f1907b0</code></td>
+</tr>
+</tbody>
+</table></div>
+</details><details name="doc"><summary>建置、安裝與還原說明</summary><span id="guide"></span><p>讓 IMI Camera 1.7.9.2（x86）在同一個視窗顯示小米 CW500 雙攝的兩路影像。兩台相機共四格。雲台格沿用方向鍵，固定格隱藏方向鍵，兩格各自有記憶卡錄影時間軸。</p>
+<p><strong>這份原始碼可以建置實際使用的補丁工具。</strong> 先在自己的電腦上編譯，再用自己合法取得的原廠安裝目錄建立雙攝副本。專案只提供 C、C#、建置與檢查指令、文字雜湊清單及文件。未附 EXE、DLL、預編譯模組、原廠檔案、型號表或任何人的登入資料。</p>
+<p>非官方個人研究專案，限個人非商業使用。使用前請閱讀 <a href="#license-text">授權聲明</a>，並自行確認你有權在本機複製及修改相關原廠軟體。只操作自己擁有或獲准使用的攝像機與錄影。</p>
+<p>兩台 CW500 的實機測試範圍、量測限制和安裝還原紀錄請參閱 <a href="#validation-text">驗證紀錄</a>，並核對文件中的版本。</p>
+<h2>一、準備與編譯</h2>
+<ul>
+<li>建議使用 Windows 10 或 11 x64、.NET Framework 4.8，以及官方 <a href="https://ziglang.org/download/">Zig 下載頁</a> 的 <strong>0.14.1 Windows x86_64</strong>。解壓縮 Zig 後找到 <code>zig.exe</code>。不需要 Visual Studio、Python 或原廠程式即可先完成建置。</li>
+<li>建置腳本會使用 <code>%SystemRoot%\Microsoft.NET\Framework\v4.0.30319\csc.exe</code>。不會下載或安裝其他套件。請將專案解壓到一般可寫入的本機資料夾，與原廠安裝目錄分開。</li>
+<li>在含有 <code>build.cmd</code> 的目錄開啟 PowerShell。把下列路徑換成自己的 Zig 位置。若已將指定版本加入 PATH，直接執行 <code>.\build.cmd</code> 即可。</li>
+</ul>
+<pre><code class="language-powershell">.\build.cmd "C:\Tools\zig-0.14.1\zig.exe"
+</code></pre>
+<p>看到 <code>PASS  out\CW500-Tool.exe is ready</code> 才表示成功。沒有指定原版時，檢查訊息中的 <code>SKIP</code> 代表尚未驗證原版。若出現 <code>BUILD FAILED</code>，請先處理錯誤，勿使用先前建置留下的檔案。</p>
+<p>建置會編譯 <code>src/cw500.c</code>，把剛產生的 x86 模組與 <code>src/Runtime.sha256</code> 一起嵌入本機的 C# 工具，再用 <code>tests/Verify.cs</code> 檢查模組、連結資料、元件清單及錯誤輸入。版本與編譯參數固定，改用其他編譯器、修改程式或混用不同版本都可能使檢查失敗。所有建置產物都在 <code>out</code>，請留在自己的電腦。</p>
+<h2>二、自行安裝並核對原版</h2>
+<ol>
+<li>自行透過合法管道安裝 <strong>IMI Camera 1.7.9.2 Windows x86</strong>。本工具僅接受下表所列版本。確認相機已在手機米家綁定，並使用相同帳號、地區及家庭。</li>
+<li>開啟原版完成初始化與登入。即使還看不到 CW500，也可以繼續。關閉原版、相關登入視窗及其他雙攝副本。請為副本另留至少 500 MB 空間。</li>
+<li>建議先執行以下唯讀檢查。依實際安裝位置調整路徑，選取原始的 <code>IMI Camera.exe</code>。</li>
+</ol>
+<pre><code class="language-powershell">.\verify.cmd "C:\Program Files (x86)\IMI\IMI Camera\IMI Camera.exe"
+</code></pre>
+<p>檢查會在記憶體產生 1.6 映像，核對主程式、559 個相依檔案和本機型號表，確認原版未改動。它不建立副本或捷徑，也不會登入、連線到攝像機或驗證實際播放。只執行 <code>.\verify.cmd</code> 可重跑不依賴原版的測試。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>主程式</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原廠 IMI Camera 1.7.9.2 x86</td>
+<td><code>3bfa177157e3e9d1493a903cc20a6f354b32f6ea27f1761bd280a1d660f05e9e</code></td>
+</tr>
+<tr>
+<td>本機建立的 1.6 雙攝副本</td>
+<td><code>cab4b60d750ffd3520a8ecf0ca322cce55e5b3d50653022c59881fb96f1907b0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>以上是兩份 <strong>IMI Camera.exe</strong> 的檔案雜湊。自行編譯的 <code>CW500-Tool.exe</code> 是另一個程式，雜湊可能隨建置而變化。即使原廠顯示相同版號，檔案內容不符也會停止。請勿移除檢查或用來路不明的檔案替換。</p>
+<p>如果另有同版的私人補丁，可在編譯後執行 <code>.\verify.cmd "原廠主程式路徑" "私人補丁的 CW500-Tool.exe 路徑"</code>。兩個位置都要指定檔案的完整路徑。這會比對兩種工具產生的主程式、型號資料與相依檔案清單。驗證會載入提供的工具，請只用已確認來源的私人補丁。</p>
+<h2>三、套用與啟動</h2>
+<p>若你用補丁工具安裝 <strong>1.3、1.4 或 1.5 正式版</strong>，請先正常退出舊副本與登入視窗。使用 1.6 工具選取原廠安裝資料夾，按「一鍵套用」。工具會核對安裝紀錄、專用捷徑、主程式、型號表及相依檔案。核對相符才會原地更新主程式和安裝紀錄，保留捷徑、設定及新增檔案。</p>
+<p>1.0～1.2 請先用對應舊工具還原，再安裝 1.6。手動建立的桌面副本須另行管理。</p>
+<ol>
+<li>雙擊 <code>out\CW500-Tool.exe</code>，確認原廠安裝資料夾。若未自動找到，按「選擇…」指定原廠主程式。按 <strong>一鍵套用</strong>。</li>
+<li>完成後開啟桌面上的 <strong>CW500 雙攝監看（補丁版）</strong>。若需要重新登入，只在 IMI 登入視窗操作。一次只開一個版本。請保留整個專案和自己建置的 <code>out</code>，以便日後還原。</li>
+</ol>
+<p>工具及建立的主程式副本均未簽章。若系統或安全軟體警示，先停止、核對來源與程式碼，請保留安全防護。補丁工具本身不要求管理員權限、攝像機密碼或米家帳密。原廠客戶端仍需能連線到相關服務，並可能與原版共用登入狀態及設定。</p>
+<h2>四、使用雙攝與驗收</h2>
+<p>支援的雙攝裝置代碼為 <code>isa.camera.500dh</code>。開啟「全部房間」，等待所有畫面穩定播放約 30 秒，再進行回放。以格內名稱分辨同一台的兩個鏡頭。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>格子</th>
+<th>即時畫面與控制</th>
+<th>記憶卡回放</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>【雲台】</td>
+<td>滑鼠移入後以原有方向鍵操作，移動雲台鏡頭</td>
+<td>拖曳本格時間軸，播放雲台的錄影</td>
+</tr>
+<tr>
+<td>【固定】</td>
+<td>固定廣角，隱藏雲台方向鍵，預設關閉音訊</td>
+<td>拖曳本格時間軸，播放固定鏡頭的錄影</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>兩台四格</strong>。先確認兩台的四個畫面都在更新。分別短按每台雲台的方向鍵，確認只有對應的雲台轉動。固定格不應顯示方向鍵。</li>
+<li><strong>分開回放</strong>　各格選一段時間，確認影像與錄影時間一起前進。在回放那一格的日期列按「實時」，會取消該格等待中的回放，直接切回直播。核對畫面時間追上現在且持續前進。拖曳時間軸到最新端也能回到即時。</li>
+<li><strong>保留設備反應時間</strong>　建議同一台先選固定格，等畫面穩定播放至少 30 秒，再操作雲台格。程式會暫存等待中那一格最後選的時間，拉回即時可取消。請避免反覆拖曳或頻繁重連。</li>
+<li><strong>等待錄影索引</strong>　兩路清單各自更新，正常即時監看下每路約三分鐘一次。尚未封存的片段可能需等待，選擇超出清單尾端的時間最多等約四分鐘。空清單、缺檔、覆寫、離線或首次讀取未完成，都可能導致無法回放。此時可等相機完成寫入，再正常退出並重開。</li>
+<li><strong>回放停住時</strong>　請保持播放格可見。起播約 40 秒沒有進展，或固定鏡頭起播成功後連續約 44 秒停住，程式會先回到即時。待直播恢復並休息至少 35 秒後，若錄影清單仍有該段，就從原選時間或最後有效進度重試。每次選取最多自動重試一次，仍失敗會留在即時。這不會重啟攝影機。</li>
+<li><strong>四格即時與靜音</strong>　日常監看時，讓四格都顯示即時畫面，四格喇叭都關閉。要聽即時或回放聲音，請開啟所選格的喇叭，建議一次只聽一格。看完請按該格的「實時」，確認時間已追上現在，再檢查四格都已靜音。</li>
+<li><strong>回放開始前</strong>　收到錄影資料後，每格會在記憶體中預存壓縮影音，目標是約 23 秒的錄影內容。請預留約 20～25 秒讓程式準備播放。實際時間取決於片源與傳輸速度，等待相機回應或更新錄影清單還需另計。</li>
+</ul>
+<p><strong>四格回放與硬體加速</strong></p>
+<p>這次實測使用 IMI 內建硬體解碼。若四格回放時 CPU 接近滿載、畫面逐漸追不上聲音，請先關閉雙攝程式，在雙攝副本目錄的 <code>setting.ini</code> 內確認 <code>[General]</code> 下的 <code>HardwareAcceleration=2</code>，儲存後重新開啟。請保留原本的值，若出現黑畫面、色彩異常或顯示驅動不相容，請關閉程式並改回原值（本機原值為 <code>0</code>）。只調整雙攝副本，原廠安裝目錄不用改。補丁會沿用安裝時的設定，升級也保留先前的設定。</p>
+<p><strong>回放中途暫停時</strong>　為了維持 1 倍速與影音同步，程式會在預存快用完時只暫停資料不足的那一格，保留尚未播放的內容。請先等約 20～25 秒，補足後會自動接續，其他格仍可播放。若缺檔、相機離線或傳輸中斷，等待可能更久。請避免反覆重新連線。要回到直播，按該格的「實時」。</p>
+<p>跨檔時程式以同一時間起點安排聲音和畫面。若相鄰錄影之間有短暫缺音，會為缺少的部分保留靜音，最長處理 15 秒。無法還原攝影機沒有錄到的聲音。若錄影本身缺幀，當下仍可能看到短暫停格。</p>
+<ul>
+<li><strong>聲音與畫面同步</strong>　一般回放固定以 1 倍速計時。程式不會為了等資料而放慢播放或拉長聲音。使用原生 OpenGL 顯示時，程式會提前約 0.6 秒解碼畫面。開啟該格喇叭且能讀取音訊輸出進度時，會以音效裝置的輸出進度估算當下應顯示的畫面。靜音或讀不到音訊進度時，沿用本機的 1 倍速時鐘。即時監看不受這段預存影響。</li>
+<li><strong>重試與限制</strong>　相機長時間供應不及或傳輸中斷時，回放仍可能暫停並重新緩衝。錄影中缺少的聲音或畫面無法補回。若等不到錄影，請讓自動重試先完成。仍只看到即時畫面時，請正常退出程式，等一到兩分鐘再開。</li>
+<li><strong>重新啟動</strong>。請正常關閉視窗，等程式退出後再開。雲台先連線，固定鏡頭接著連線。若某一格始終無影像，先等候該格完成啟動重試，再檢查網路與相機狀態。</li>
+</ul>
+<p>啟動版面會計入所有可顯示的鏡頭。1 路用單格、2～4 路用四格、5～6 路用六格、7～9 路用九格，更多畫面分頁。已選更大版面時會保留，也可手動切換。例如兩台雙攝加一台單攝共五路，會自動擴到六格。新增相機後請在米家完成綁定並重啟副本。其他型號依本機型號表和原廠功能處理，無法保證所有型號都能使用。</p>
+<h3>原廠播放核心對照與重緩衝</h3>
+<p><strong>為什麼起播前等了 20～25 秒，播到一半還要等？</strong> 以 1 倍速播放，每過 1 秒就需要 1 秒的錄影。起播前預存的約 23 秒可以補上短暫的傳輸落差。如果收到的資料長期跟不上播放進度，預存量就會逐漸減少。</p>
+<p>這次用同一台電腦遠端回放兩台 CW500 的記憶卡錄影。兩個版本分開測試，每次四格都開始播放後再計時 180 秒。為了同時比較雲台與固定鏡頭，對照組使用 <strong>1.4 雙攝版搭配 IMI Camera 1.7.9.2 原廠播放核心</strong>，保留雙攝分流，未使用 1.6 的預緩衝與播放排程。</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>畫面</th>
+<th style="text-align:right">原廠核心畫面前進</th>
+<th style="text-align:right">1.6 畫面前進</th>
+<th style="text-align:right">1.6 收到的影像長度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 雲台</td>
+<td style="text-align:right">175 秒</td>
+<td style="text-align:right">180 秒</td>
+<td style="text-align:right">174.4 秒</td>
+</tr>
+<tr>
+<td>A 固定</td>
+<td style="text-align:right">169 秒</td>
+<td style="text-align:right">180 秒</td>
+<td style="text-align:right">171.6 秒</td>
+</tr>
+<tr>
+<td>B 雲台</td>
+<td style="text-align:right">175 秒</td>
+<td style="text-align:right">180 秒</td>
+<td style="text-align:right">168.9 秒</td>
+</tr>
+<tr>
+<td>B 固定</td>
+<td style="text-align:right">171 秒</td>
+<td style="text-align:right">180 秒</td>
+<td style="text-align:right">167.2 秒</td>
+</tr>
+</tbody>
+</table></div>
+<p>以 <strong>B 固定鏡頭</strong> 為例，180 秒內只收到約 167.2 秒的影像。要連續播放 180 秒，就得從預存中補上約 <strong>12.8 秒</strong>。這次短測中，1.6 四格都沒有重緩衝。換成長時間回放，若後續資料仍然來不及補足，該格就需要停下來等。</p>
+<p>另外兩輪四格長測分別持續 17 分 10 秒及 18 分鐘，各格的重緩衝次數加總為 12 次及 8 次。<strong>合計 20 次是逐格統計</strong>，各格等待時間可能重疊。若每次只等幾秒，能補回的錄影也較少，之後可能更快再次暫停。</p>
+<p>原廠核心在這次遠端測試中也有進度落後的情況。這些數字只代表當次環境，無法據此推定原廠有固定限速。攝影機讀取記憶卡、相機端的 Wi-Fi 與上傳頻寬、兩地間的網路都可能影響速度，這次沒有單獨測出哪一段最慢。</p>
+<p>逐格數據與量測方法見原始碼包根目錄的 <code>驗證紀錄.md</code>。</p>
+<h2>五、還原</h2>
+<p>完全退出副本與登入視窗，等約 30 秒，開啟 1.6 的 <code>out\CW500-Tool.exe</code>，按 <strong>一鍵還原</strong>。可移除由工具安裝、且能核對的 1.3、1.4、1.5 或本版副本及其專用捷徑，不需要指定原版。還原之後可開啟原廠 IMI Camera。這項操作不會降回前一版補丁。</p>
+<p>還原會核對安裝紀錄、檔案雜湊及捷徑識別資料。無法確認的項目不會一併刪除。新增錄影、日誌或已變動檔案可能留在 <code>CW500-LensPair-1792-kept-…</code>，請依提示檢查並妥善保管。遇到檔案被占用或中途失敗時，先退出相關程式，再用同一份工具重試。若工具提示同名資料夾、捷徑或安裝紀錄異常，請保留現場並先核對來源。</p>
+<h2>六、程式做了哪些變更</h2>
+<ul>
+<li><code>src/Recipe.cs</code> 只接受指定雜湊的原版與本機建置的模組。在記憶體建立副本、接上雙攝功能、調整視窗與連線處理，再驗證 1.6 輸出。副本以目前使用者權限執行，不沿用原廠數位簽章。</li>
+<li><code>src/Profile.cs</code> 保留原有型號，必要時從本機相容項目新增 CW500。設定衝突或缺少相容範本時會停止。副本的型號表設為唯讀，原廠型號查詢位址在副本內改為 <code>profile-disabled.invalid</code>，改用本機型號設定。因此副本無法從該位址取得新設定。</li>
+<li><code>src/Installer.cs</code> 核對 <code>src/Runtime.sha256</code> 列出的相依檔案，從自己的原版取用元件和設定，建立 <code>%LOCALAPPDATA%\CW500-LensPair-1792</code> 與專用桌面捷徑。清單只含 SHA-256 和相對路徑。工具不覆寫原廠安裝目錄，不修改系統 hosts、DNS 或防火牆。</li>
+<li>若要更新原廠程式，請先還原，並確認新版本是否相容。請勿直接更新雙攝副本。還原不會撤銷其他程式曾做的設定，也不會清除共用登入、雲端或記憶卡內容。</li>
+</ul>
+<h2>授權與隱私</h2>
+<p>本專案採 <strong>Source Available 個人非商業授權</strong>，可依 <a href="#license-text">LICENSE.md</a> 自行閱讀、私人修改、編譯及測試。禁止轉售、收費代裝及未獲許可的再散布。專案授權只涵蓋提供者有權授權的內容，未授予原廠軟體的修改或散布權。原廠名稱和商標僅供辨識，專案未獲原廠背書。</p>
+<p>請勿分享 <code>out</code>、本機程式副本、原廠檔案、相機影像、日誌、裝置識別資料或登入資訊。回報問題時，只提供必要的版本資訊、操作步驟及已去除個人資料的錯誤訊息。</p>
+</details></section></main>
+<div class="wrap"><footer><span>CW500 雙攝補丁 1.6 · 個人非商業研究</span><a href="#top">回頁首 ↑</a></footer></div><script>const player=document.querySelector('#demo video');
+const links=document.querySelectorAll('.language a');
+function updateLinks(){
+ const box=player.getBoundingClientRect();
+ const visible=box.top<innerHeight && box.bottom>0;
+ const inDemo=document.getElementById('demo').getBoundingClientRect();
+ const hash=visible || (inDemo.top<innerHeight/2 && inDemo.bottom>0) ? '#player' : location.hash;
+ for(const a of links)a.hash=hash;
+}
+addEventListener('scroll',updateLinks,{passive:true});
+addEventListener('hashchange',updateLinks);
+addEventListener('load',updateLinks);
+updateLinks();
+const handoffKey='cw500-1.6-language';
+for(const link of links){
+ link.addEventListener('click',event=>{
+  if(event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+  if(link.pathname===location.pathname){event.preventDefault();return;}
+  updateLinks();
+  const state={target:link.pathname,at:Date.now(),time:player.currentTime,
+    playing:!player.paused&&!player.ended,muted:player.muted,volume:player.volume,rate:player.playbackRate};
+  try{sessionStorage.setItem(handoffKey,JSON.stringify(state));}catch{}
+ });
+}
+function resumeLanguage(){
+ let s;
+ try{
+  s=JSON.parse(sessionStorage.getItem(handoffKey));
+  sessionStorage.removeItem(handoffKey);
+ }catch{return;}
+ if(!s || s.target!==location.pathname || Date.now()-s.at>30000 || !Number.isFinite(s.time))return;
+ player.muted=s.muted;
+ player.volume=s.volume;
+ player.playbackRate=s.rate;
+ const restore=()=>{
+  player.currentTime=Math.min(player.duration,Math.max(0,s.time));
+  if(s.playing)player.play().catch(()=>{});
+  else player.pause();
+ };
+ if(player.readyState>=1)restore();
+ else player.addEventListener('loadedmetadata',restore,{once:true});
+}
+resumeLanguage();</script></body></html>

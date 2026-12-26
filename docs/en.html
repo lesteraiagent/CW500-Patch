@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rLdW7fQu3NWhpHkfrR6fS4KsMYAR+QQmtpnXgHhZxEk='; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>CW500 Dual 1.6 | Four independent timelines</title>
+<style>
+:root{--paper:#faf9f5;--ink:#132d31;--teal:#00695d;--muted:#486164;--line:#ccd5d0;--light:#e8f2ee;--mark:#f3b772}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.88 system-ui,"Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
+a{color:var(--teal);text-underline-offset:4px}a:focus-visible,summary:focus-visible{outline:3px solid #d57219;outline-offset:5px}
+.wrap{width:min(1080px,91%);margin:auto}header{border-bottom:1px solid var(--line)}
+header .wrap,nav,.links,.brand,footer{display:flex;align-items:center;justify-content:space-between;gap:22px}
+header .wrap{min-height:72px}.brand{gap:11px;font-size:16px;font-weight:740}.symbol{display:grid;grid-template-columns:repeat(2,10px);gap:3px}.symbol i{height:10px;background:var(--teal);border-radius:2px}.symbol i:last-child{background:#c25b22}
+nav a{font-size:15px;text-decoration:none;font-weight:650}nav a:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.12fr 1fr;gap:6%;align-items:center;padding:64px 0 54px}
+.kicker{margin:0 0 12px;letter-spacing:.1em;font-size:14px;font-weight:700;color:var(--teal)}
+h1,h2,h3{line-height:1.36;text-wrap:balance}h1{font-size:clamp(38px,4.3vw,57px);margin:0 0 20px;letter-spacing:-.025em}
+p{margin:0 0 15px} .lead{color:var(--muted);font-size:18px}.links{justify-content:flex-start;flex-wrap:wrap;gap:18px;margin-top:23px;font-size:16px}
+.btn{color:white;background:var(--teal);font-weight:700;display:inline-flex;align-items:center;gap:10px;border-radius:7px;padding:11px 20px;text-decoration:none}
+.btn:hover{background:#004b44}.fine,figcaption{font-size:14px;color:var(--muted);line-height:1.7;margin:11px 0 0}
+figure{margin:0}.view{background:#123236;color:#f6fcfa;padding:16px;border-radius:14px;box-shadow:0 14px 27px #16403714}
+.toolbar{font-size:14px;display:flex;justify-content:space-between;margin-bottom:10px;color:#c3dbd4}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:6px}.cell{background:#1d4345;padding:12px;border-radius:6px;min-width:0}
+.title{font-weight:650;font-size:15px;display:flex;gap:6px;align-items:center;justify-content:space-between}
+.mode{color:#a1f2c4;font-size:13px}.rec .mode{color:var(--mark)}
+.cell svg{display:block;width:100%;max-height:76px;margin:6px auto;color:#a9d5ca}.rec svg{color:var(--mark)}
+.ticks{height:9px;background:repeating-linear-gradient(90deg,#a5d5c558 0 1px, transparent 1px 5%);border-top:2px solid #6e9994;position:relative}
+.ticks:after{content:"";height:15px;position:absolute;top:-5px;left:97%;width:3px;background:#96efbd}.rec .ticks:after{left:var(--pos);background:var(--mark)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);padding:22px 0;border-block:1px solid var(--line)}
+.stats div{text-align:center;font-size:15px;color:var(--muted)}.stats div+div{border-left:1px solid var(--line)}.stats strong{display:block;color:var(--ink);line-height:1.35;font-size:26px;font-variant-numeric:tabular-nums}
+article,.download{max-width:790px;margin:45px auto 60px}h2{font-size:27px;margin:42px 0 17px}h3{font-size:20px;margin-top:25px}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums;margin:17px 0 23px}
+th{background:var(--light);text-align:left}td,th{padding:11px 13px;border-bottom:1px solid var(--line)}tbody tr:nth-child(odd){background:#ffffff90}
+.download{border-top:2px solid var(--ink)}.box{background:var(--light);padding:23px;border-radius:10px;margin:24px 0}.hash{font:14px/1.7 Consolas,monospace;overflow-wrap:anywhere;display:block;margin-top:8px;user-select:all}
+details{border-bottom:1px solid var(--line);font-size:16px}summary{cursor:pointer;padding:17px 0;font-size:18px;font-weight:700}details h2{font-size:22px;margin-top:28px}
+.scroller{overflow-x:auto}details table{white-space:nowrap}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#e7eeeb}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--muted);padding:20px 0 38px}ul,ol{padding-left:1.5em}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:30px;padding:38px 0}.hero figure{width:min(100%,540px);margin:auto}h1 br{display:none}h1{font-size:37px}}
+@media(max-width:580px){body{font-size:16px}.lead{font-size:16px}nav{gap:9px}nav a{font-size:14px}header .wrap{gap:6px;min-height:60px;flex-wrap:wrap}.brand{font-size:14px;gap:7px}h1{font-size:36px}h1 br{display:block}.view{padding:10px}.cell{padding:9px}.cell svg{max-height:58px}.title{font-size:14px}.mode{font-size:12px}.stats strong{font-size:19px}.stats div{font-size:13px}.stats div{padding:0 6px}th,td{padding:8px 5px}table{font-size:13px}h2{font-size:23px}.box{padding:16px}.links{gap:12px}.kicker{letter-spacing:.04em}}
+@media print{header nav,.btn,.links,footer,.download{display:none}body{font-size:11pt;background:white}figure,table,.stats{break-inside:avoid}h2{break-after:avoid}.hero{padding:1em 0}.view,th{print-color-adjust:exact}.wrap{width:100%}}
+
+.shot img,.demo video{display:block;width:100%;height:auto;border-radius:8px}
+.shot{display:block;position:relative;overflow:hidden;border-radius:8px;box-shadow:0 5px 20px #16342f18}
+.shot:focus-visible{outline:3px solid #d57219}
+.shot span{position:absolute;right:10px;bottom:10px;border-radius:4px;background:#102c2fdf;color:#fff;padding:3px 11px;font-size:14px}
+.demo{max-width:970px;margin:48px auto}.demo h2{margin-bottom:8px}.demo video{background:#111e20;aspect-ratio:1296/900}
+.chapters{display:flex;gap:6px 18px;flex-wrap:wrap;margin:12px 0;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chapters b{color:var(--teal)}.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.shots img{aspect-ratio:1.6;object-fit:contain;background:#132d31}.shots strong{color:var(--ink);display:block;font-size:16px}
+.demo h3{margin:28px 0 14px}.demo .fine{margin:0 0 15px}.demo>a{font-size:15px}
+@media(max-width:680px){.shots{grid-template-columns:1fr}.demo{margin:30px 0}.chapters{font-size:13px;gap:4px 12px}.demo h2{font-size:22px}}
+@media print{.demo video,.chapters,.demo>a,.shot span{display:none}}
+
+.language{display:flex;gap:4px;align-items:center;background:#e8eee9;border-radius:8px;padding:4px}
+.language a{color:#335354;font-size:14px;line-height:1.5;text-decoration:none;white-space:nowrap;padding:6px 10px;border-radius:6px}
+.language a[aria-current]{background:#08685d;color:white;font-weight:700}
+.language a:hover{box-shadow:0 0 0 1px #08685d}.privacy{border-left:4px solid #bd622e;background:#f4eee3;padding:14px 20px;margin:18px 0 20px;font-size:16px}.privacy strong{color:#873d14}.privacy p{margin:4px 0 0;line-height:1.68}
+:lang(en) .hero h1{font-size:clamp(36px,4.2vw,53px);line-height:1.14}:lang(en) article{line-height:1.68}
+@media(max-width:840px){header .wrap{flex-wrap:wrap;gap:9px;padding:10px 0}.language{width:100%;justify-content:space-around}.language a{text-align:center;flex:1}.privacy{font-size:15px;padding:12px}nav a{font-size:13px}nav{gap:9px}}
+@media print{.language{display:none}}</style><style>body>header{position:sticky;top:0;z-index:10;background:var(--paper,#fff)}#player{scroll-margin-top:98px;max-height:68vh;background:#102426}@media(max-width:760px){#player{scroll-margin-top:146px}}</style><style>.brand a{color:inherit;text-decoration:none;font-size:14px}header .brand{flex-wrap:wrap}#guide,#demo,#files,#results{scroll-margin-top:110px}@media(max-width:760px){header .brand{font-size:0;gap:0}header .brand .symbol{display:none}}</style></head>
+<body id="top"><header><div class="wrap"><div class="brand"><a href="https://github.com/lesteraiagent/CW500-Patch/blob/main/README.en.md">← README</a> <span class="symbol" aria-hidden="true"><i></i><i></i><i></i><i></i></span>CW500 Dual</div><nav><a href="#demo">Demo</a><a href="#results">Tests</a><a href="#files">Source</a></nav><div class="language"><a href="index.html" lang="zh-Hant-TW">繁體中文</a><a href="zh-CN.html" lang="zh-CN">简体中文</a><a href="en.html" lang="en" aria-current="page">English</a></div></div></header>
+<main class="wrap"><section class="hero"><div><div class="kicker">WINDOWS  /  INDEPENDENT RESEARCH   1.6</div>
+<h1>Two CW500s.<br>Four timelines.</h1>
+<p class="lead">Review what the fixed lens just recorded while watching the live pan and tilt view. Each tile has its own SD card timeline.</p>
+<div class="links"><a class="btn" href="#demo">▶  Watch the demo · 1:50</a><a href="#files">Source &amp; license</a></div>
+<p class="fine">Requires a local build and IMI Camera 1.7.9.2 for Windows (x86).</p></div>
+<figure><a class="shot" href="media/live.jpg" target="_blank" rel="noopener"><img src="media/live.jpg" width="1296" height="810" alt="Four feeds in IMI Camera, one camera per row"><span>View full size ↗</span></a><figcaption>A real capture from version 1.6. Each row shows one camera, with the pan and tilt (PTZ) lens on the left and the fixed lens on the right.</figcaption></figure></section>
+<div class="stats"><div><strong>4 tiles</strong>Independent timelines</div><div><strong>35 min 10 s</strong>Across two trials</div><div><strong>0</strong>Manual reconnects</div></div>
+<section class="demo" id="demo">
+<p class="kicker">CW500  /  LIVE DEMO</p>
+<h2>Pan the camera, then replay the same movement</h2>
+<p>Watch the tree and wall in the lower left tile. The lens pans right and back. Later, the SD recording shows the same movement while the upper two tiles stay live.</p>
+<aside class="privacy"><strong>What we obscured and why</strong><p>For privacy, solid masks cover the account, room and device names, and parts of the date display. We blurred indoor parcel labels, boxes and other belongings, as well as neighboring buildings, equipment on the wall and part of the street. Lens labels, times, controls and timelines remain visible. The blur was added during editing and does not reflect camera quality.</p></aside><video id="player" controls playsinline preload="metadata" poster="media/ptz.jpg" aria-label="Camera demonstration with English captions and ambient audio" src="media/cw500-demo-en.mp4">Download the video below if your browser cannot play it.</video>
+<div class="chapters"><span><b>00:07</b>Audio on</span><span><b>00:14</b>Pan</span><span><b>00:29</b>Enlarge</span><span><b>00:36</b>Select a recording</span><span><b>01:08</b>Two replays</span><span><b>01:31</b>Go live</span></div>
+<p class="fine">Edited from two screen recordings. Some waits and gaps between actions are shorter. The camera audio has been amplified. Muted or buffering sections may be silent. The yellow pointer follows recorded cursor positions. The original interface remains in Chinese.</p>
+<a href="media/cw500-demo-en.mp4" download>Download the MP4 with camera audio</a>
+<h3>Screenshots · Select an image for full size</h3>
+<div class="shots">
+<figure><a class="shot" target="_blank" rel="noopener" href="media/ptz.jpg"><img src="media/ptz.jpg" alt="Direction controls on the lower left tile"></a><figcaption><strong>01  Pan and tilt</strong>Hover over the lower left tile to show its direction controls.</figcaption></figure>
+<figure><a class="shot" target="_blank" rel="noopener" href="media/seek.jpg"><img src="media/seek.jpg" alt="Full-size PTZ view with a seek to 13:46:12"></a><figcaption><strong>02  Select a time</strong>Enlarge the PTZ tile and drag the timeline to 13:46:12.</figcaption></figure>
+<figure><a class="shot" target="_blank" rel="noopener" href="media/dual.jpg"><img src="media/dual.jpg" alt="Two live tiles and two independent replays"></a><figcaption><strong>03  Independent playback</strong>The upper tiles stay live. The lower tiles play recordings from different times.</figcaption></figure>
+</div>
+</section>
+<article id="report"><h2>Why I built this</h2><p>When I first tried to use my Xiaomi CW500 Dual cameras with the original IMI Camera app on Windows, the app didn’t recognize them. After I manually adjusted the settings, I could see the feed from the pan-and-tilt (PTZ) lens, but the fixed lens was still missing. I started working on the CW500 patch so I could keep the familiar controls, see both feeds in one window, and play back each lens’s SD card recordings independently.</p>
+<p>Version 1.6 puts each camera on its own row. Hover over a tile to reveal its controls. Drag its timeline to play an SD recording. Select Live (实时) to return to the current feed.</p>
+<h2>Why each lens needs a timeline</h2>
+<p>The two lenses may start files at different times and have different amounts of footage available. Each tile tracks its own recording index, playback position and media buffer. If one runs short, it can pause while the others continue.</p>
+<p>The lenses share camera resources. Let all four live feeds settle for about 30 seconds. Start the fixed recording first and allow at least 30 seconds of steady playback before seeking on its paired PTZ tile. Only the last request is kept while waiting.</p>
+<h2 id="results">Remote playback on four tiles</h2>
+<p>Both trials used the same Windows PC, two CW500 Dual units and hardware acceleration in IMI. I selected different intervals and started timing once all four tiles were playing. Between trials I returned all tiles to live view and waited at least two minutes.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Trial</th>
+<th style="text-align:right">Observation</th>
+<th style="text-align:right">File changes</th>
+<th style="text-align:right">Rebuffers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First</td>
+<td style="text-align:right">17 min 10 s</td>
+<td style="text-align:right">68</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td>Second</td>
+<td style="text-align:right">18 min</td>
+<td style="text-align:right">70</td>
+<td style="text-align:right">8</td>
+</tr>
+</tbody>
+</table></div>
+<p>Neither trial required manual reconnection. I returned each tile to live view and checked that all were muted. Time from the first recording packet to the first frame sent for display was <strong>23.19 to 24.53 seconds</strong>. Connection and index retrieval took additional time.</p>
+<p>The 20 rebuffer events are counted across tiles. Overlapping waits cannot be added to measure downtime for the whole window. In trial one the fixed lens on B advanced about 15 min 41 s in 17 min 10 s.</p>
+<h2>How much does buffering help?</h2>
+<p>Two separate short trials ran for 180 seconds each. The comparison used version 1.4 for lens selection with the original IMI playback engine. Unmodified IMI cannot display all four of these feeds together. Network conditions may have varied between runs.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Lens</th>
+<th style="text-align:right">Comparison progress</th>
+<th style="text-align:right">Video received in 1.6</th>
+<th style="text-align:right">Progress in 1.6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A PTZ</td>
+<td style="text-align:right">175 s</td>
+<td style="text-align:right">174.4 s</td>
+<td style="text-align:right">180 s</td>
+</tr>
+<tr>
+<td>A fixed</td>
+<td style="text-align:right">169 s</td>
+<td style="text-align:right">171.6 s</td>
+<td style="text-align:right">180 s</td>
+</tr>
+<tr>
+<td>B PTZ</td>
+<td style="text-align:right">175 s</td>
+<td style="text-align:right">168.9 s</td>
+<td style="text-align:right">180 s</td>
+</tr>
+<tr>
+<td>B fixed</td>
+<td style="text-align:right">171 s</td>
+<td style="text-align:right">167.2 s</td>
+<td style="text-align:right">180 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>The fixed lens on B delivered about 167.2 seconds of video in 180 seconds. The initial buffer covered the 12.8 second gap. If delivery stays slow, that reserve runs out. The affected tile then pauses, refills and resumes at normal speed.</p>
+<p>Coverage was limited to two CW500s. The long tests did not cover other models, motor movement, extended outages or local recording. The motor demonstration above was filmed separately.</p>
+<h2>Version and usage</h2>
+<p>This independent, noncommercial project has no official affiliation with Xiaomi or IMILAB. The source-available archive contains build instructions, the license and per-tile results. It contains no prebuilt tool, vendor application or surveillance data.</p>
+<p>The tool requires <strong>IMI Camera 1.7.9.2 Windows x86</strong>. Obtain the exact original legally and check your right to modify it. The tool builds a separate modified copy without the manufacturer's signature. The original installation stays in place. Consider whether you trust the copy before signing in.</p>
+<p>The license covers only the author’s own material. Do not redistribute, sell, charge for installation or share binaries. Send only version details, reproduction steps and redacted errors. Omit account details, device IDs, raw logs and camera images. Rights holders can contact the author through the publication channel with the affected filenames and grounds for their request.</p>
+</article>
+<section id="files" class="download"><h2>Source &amp; license</h2><p>The archive contains 14 text files. Read README.md and LICENSE.md before building. The vendor application is obtained separately. Archive documentation is in Traditional Chinese. English translations are provided here for reference.</p>
+<div class="box"><a class="btn" href="CW500-Patch-1.6-source.zip" download>Download v1.6 source · 77.3 KiB</a>
+<p class="fine">CW500-Patch-1.6-source.zip · 79,205 bytes<br><a href="SHA256SUMS.txt" download>Download SHA-256 checksum</a></p><code class="hash">6a9e6b9fedb260b0003f25ab3b673bfaab1901a4965ac5bab78e42bf66cbf2f9</code></div>
+<details name="doc" id="license"><summary>Personal noncommercial license</summary><span id="license-text"></span><p>This project is source available for personal, noncommercial use. Only source and documentation are provided. No compiled tool, installer or patched executable is included.</p>
+<p>These terms apply to original code and documents the provider is authorized to license, including the provider’s portions of copies, private changes and locally built tools. Separately licensed material retains its own terms.</p>
+<h2>Permitted uses</h2>
+<p>For personal noncommercial use, research or security review, you may download, inspect, copy, privately modify, build and test these materials and run your builds locally on computers you are entitled to use. Retain this notice in copies and private modifications.</p>
+<h2>Commercial use and redistribution</h2>
+<p>Subject to mandatory legal rights and the platform rights below, prior written permission is required for the following activities.</p>
+<ul>
+<li>Selling or reselling covered content, or charging for downloads, use, installation, modifications, maintenance or support.</li>
+<li>Monetizing through paywalls, advertising, sponsorship or other means, or using the material for work, client services, commercial services or a for-profit organization’s business.</li>
+<li>Sharing, uploading, mirroring, redistributing or sublicensing source, documents, copies or changes publicly or privately. This includes giving others binaries, installers or patches, even free of charge.</li>
+</ul>
+<h2>Hosting platforms</h2>
+<p>Rights the host’s applicable terms require the provider to grant the platform or users are reserved. Viewing and forks on the platform are governed by those terms. No additional permission for external distribution, monetization or sublicensing is granted.</p>
+<h2>Third-party rights</h2>
+<p>Obtain third-party software through lawful channels and check the applicable terms and law. This license grants no right to obtain, install, execute, copy, modify, patch or distribute third-party software or modified copies, or to use third-party firmware, assets, documents or trademarks. The provider cannot grant third-party consent.</p>
+<p>This is unofficial compatibility research. Xiaomi, IMI and other rights holders do not sponsor or endorse it. Names and trademarks identify products and belong to their respective owners.</p>
+<h2>Disclaimer</h2>
+<p>Provided as is. To the extent allowed by applicable law, the provider disclaims express and implied warranties and liability for damage arising from use or inability to use the project. Mandatory rights and liabilities remain in effect.</p>
+<h2>Permissions and rights concerns</h2>
+<p>For other uses, seek prior written consent through the original publication channel. Rights holders may use that channel to identify the material and explain their rights. Do not include passwords, camera footage or other private data.</p>
+</details><details name="doc" id="validation"><summary>Per-tile results and testing notes</summary><span id="validation-text"></span><h2>Test summary</h2>
+<p>Four tiles ran at 1× playback on this Windows PC with two CW500 Dual units and hardware acceleration. Each tile could pause and resume independently. Startup took 23.19–24.53 s after the first packet, excluding connection and index delays. Results may vary.</p>
+<p>The trials lasted 17 min 10 s and 18 min after all tiles were playing. The fixed lens started first on each camera. I returned all tiles to live view for at least two minutes between trials. No manual reconnection was necessary. Each tile returned to live video with advancing timestamps and muted sound.</p>
+<h2>Playback by tile</h2>
+<p>Times are in seconds. File changes count incoming recording boundaries. Progress measures frame timestamps submitted for display, excluding rebuffering. Waiting times can overlap.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Trial</th>
+<th>Lens</th>
+<th style="text-align:right">Startup</th>
+<th style="text-align:right">Progress</th>
+<th style="text-align:right">Boundaries</th>
+<th style="text-align:right">Rebuffers</th>
+<th style="text-align:right">Wait (s)</th>
+<th style="text-align:right">Frames</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A PTZ</td>
+<td style="text-align:right">23.19</td>
+<td style="text-align:right">965.72</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">64.50</td>
+<td style="text-align:right">18978</td>
+</tr>
+<tr>
+<td>1</td>
+<td>A fixed</td>
+<td style="text-align:right">24.00</td>
+<td style="text-align:right">962.55</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">67.69</td>
+<td style="text-align:right">18978</td>
+</tr>
+<tr>
+<td>1</td>
+<td>B PTZ</td>
+<td style="text-align:right">24.50</td>
+<td style="text-align:right">989.05</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">40.89</td>
+<td style="text-align:right">19463</td>
+</tr>
+<tr>
+<td>1</td>
+<td>B fixed</td>
+<td style="text-align:right">24.53</td>
+<td style="text-align:right">941.34</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">88.47</td>
+<td style="text-align:right">18378</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A PTZ</td>
+<td style="text-align:right">23.48</td>
+<td style="text-align:right">1037.89</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">42.25</td>
+<td style="text-align:right">20506</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A fixed</td>
+<td style="text-align:right">23.19</td>
+<td style="text-align:right">1036.13</td>
+<td style="text-align:right">18</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">43.83</td>
+<td style="text-align:right">20542</td>
+</tr>
+<tr>
+<td>2</td>
+<td>B PTZ</td>
+<td style="text-align:right">24.53</td>
+<td style="text-align:right">1059.35</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">20.83</td>
+<td style="text-align:right">20962</td>
+</tr>
+<tr>
+<td>2</td>
+<td>B fixed</td>
+<td style="text-align:right">23.78</td>
+<td style="text-align:right">1014.80</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">65.06</td>
+<td style="text-align:right">19962</td>
+</tr>
+</tbody>
+</table></div>
+<p>During uninterrupted playback the media clock matched the Windows monotonic clock at 1×. The largest sampled calculation difference was 0 ms. Source timestamps may jump. File changes, buffering and audio alignment can briefly interrupt display.</p>
+<h2>Audio and synchronization</h2>
+<p>Audio was enabled on one tile at a time for 228 seconds per tile in trial one and 238 in trial two. Windows volume samples included silence and buffering. All tiles produced a signal. A meter cannot assess content or sound quality.</p>
+<p>Differences and intervals below are in milliseconds. Scheduled skew compares render timing with the corrected audio clock. Raw skew uses the uncorrected Qt audio position. Samples began after about 650 ms of audio with a valid clock and available frames. Physical speaker and screen latency were not measured.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Trial</th>
+<th>Lens</th>
+<th style="text-align:right">Nonzero / samples</th>
+<th style="text-align:right">Peak scheduled</th>
+<th style="text-align:right">Peak raw</th>
+<th style="text-align:right">Raw &gt;100 / samples</th>
+<th style="text-align:right">Longest frame gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A PTZ</td>
+<td style="text-align:right">7343 / 7343</td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">43</td>
+<td style="text-align:right">0 / 4623</td>
+<td style="text-align:right">204</td>
+</tr>
+<tr>
+<td>1</td>
+<td>A fixed</td>
+<td style="text-align:right">7290 / 7290</td>
+<td style="text-align:right">58</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">0 / 4581</td>
+<td style="text-align:right">203</td>
+</tr>
+<tr>
+<td>1</td>
+<td>B PTZ</td>
+<td style="text-align:right">6727 / 7375</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">177</td>
+<td style="text-align:right">8 / 4214</td>
+<td style="text-align:right">859</td>
+</tr>
+<tr>
+<td>1</td>
+<td>B fixed</td>
+<td style="text-align:right">6684 / 7325</td>
+<td style="text-align:right">49</td>
+<td style="text-align:right">386</td>
+<td style="text-align:right">31 / 4104</td>
+<td style="text-align:right">813</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A PTZ</td>
+<td style="text-align:right">7632 / 7632</td>
+<td style="text-align:right">42</td>
+<td style="text-align:right">71</td>
+<td style="text-align:right">0 / 4778</td>
+<td style="text-align:right">141</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A fixed</td>
+<td style="text-align:right">6965 / 7700</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">155</td>
+<td style="text-align:right">6 / 4342</td>
+<td style="text-align:right">235</td>
+</tr>
+<tr>
+<td>2</td>
+<td>B PTZ</td>
+<td style="text-align:right">7487 / 7502</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">129</td>
+<td style="text-align:right">4 / 4721</td>
+<td style="text-align:right">640</td>
+</tr>
+<tr>
+<td>2</td>
+<td>B fixed</td>
+<td style="text-align:right">6918 / 7697</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">170</td>
+<td style="text-align:right">5 / 4244</td>
+<td style="text-align:right">391</td>
+</tr>
+</tbody>
+</table></div>
+<p>No scheduled difference exceeded 100 ms in 35,814 samples. Raw differences exceeded 100 ms in 54 of 35,607. Outside deliberate buffering, 39 frame intervals exceeded 200 ms, reaching 859 ms. A source gap on PTZ B was 847 ms. Trial two preserved about 0.63 and 5.06 s of missing audio as silence on B’s PTZ and fixed tiles respectively.</p>
+<p>Sampling queued packets every 0.2 s yielded 39,121 comparable pairs after exclusions. The maximum offset between the derived audio and video origins was 74 ms. This checks timing drift across files, not capture synchronization at the camera. Pixel-change checks can also detect toolbar activity.</p>
+<h2>Comparison and rebuffering</h2>
+<h3>Method</h3>
+<p>Both trials used remote SD playback, four muted tiles and hardware decoding. The baseline paired version 1.4 lens routing with the original IMI 1.7.9.2 playback core. Version 1.6 added prebuffering, early decoding and 1× scheduling.</p>
+<p>Observations began after all four tiles started. On-screen recording time measured progress. Incoming timestamps were aligned by starting position. Network conditions could differ between runs.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Lens</th>
+<th style="text-align:right">Baseline received (s)</th>
+<th style="text-align:right">Baseline progress (s)</th>
+<th style="text-align:right">1.6 video (s)</th>
+<th style="text-align:right">1.6 audio (s)</th>
+<th style="text-align:right">1.6 progress (s)</th>
+<th style="text-align:right">1.6 boundaries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A PTZ</td>
+<td style="text-align:right">175</td>
+<td style="text-align:right">175</td>
+<td style="text-align:right">174.411</td>
+<td style="text-align:right">174.360</td>
+<td style="text-align:right">180</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>A fixed</td>
+<td style="text-align:right">168</td>
+<td style="text-align:right">169</td>
+<td style="text-align:right">171.569</td>
+<td style="text-align:right">171.560</td>
+<td style="text-align:right">180</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>B PTZ</td>
+<td style="text-align:right">176</td>
+<td style="text-align:right">175</td>
+<td style="text-align:right">168.912</td>
+<td style="text-align:right">168.840</td>
+<td style="text-align:right">180</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>B fixed</td>
+<td style="text-align:right">171</td>
+<td style="text-align:right">171</td>
+<td style="text-align:right">167.228</td>
+<td style="text-align:right">167.200</td>
+<td style="text-align:right">180</td>
+<td style="text-align:right">3</td>
+</tr>
+</tbody>
+</table></div>
+<p>Baseline reception and displayed times were read in whole seconds. Version 1.6 reception used media timestamps in milliseconds. All four tiles advanced 180 seconds in 1.6 without rebuffering. Muted playback still receives audio.</p>
+<h3>Longer sessions</h3>
+<p>Fixed B received 167.228 s of video and 167.200 s of audio over about 180 s. The difference consumed about 12.8 s of the initial 23 s reserve.</p>
+<p>With sound enabled, the shorter playable stream determines remaining buffer time. The tile drains queued audio, preserves pending data and resumes at normal speed after refilling.</p>
+<p>Separate long tests recorded 12 and 8 rebuffer events, averaging about 21.7 seconds per event. Waits can overlap across tiles. Shorter refills can mean more frequent stops.</p>
+<p>The tests cannot separate delays from storage, Wi-Fi, upload speed, network transit or relay. They establish no fixed vendor rate limit.</p>
+<h2>Development findings</h2>
+<p>Software decoding fell behind under load. An early build waited until the buffer was empty and reached 969 ms of skew. The release pauses earlier and uses a common start for each file, preserving detectable gaps as silence to avoid cumulative offset.</p>
+<h2>Build and isolated verification</h2>
+<ul>
+<li>Zig 0.14.1 and .NET Framework produced tools that generated identical application, profile and dependency outputs. Camera tests used the matching executable without installing both tools into the active directory.</li>
+<li>Offline tests covered 150,000 irregular clock steps and wraparound, four tiles, refilling, cancellation and clearing. Eight file transitions included a 4,124 ms gap in one stream. The next five files stayed aligned and real samples remained byte-identical.</li>
+<li>The isolated test checked 559 dependencies. After excluding installation receipts, fresh installations matched across 566 files. Tests included repeated application, upgrades from 1.3–1.5, interrupted upgrades, stale receipts and repeated restoration. Existing settings and user files were retained.</li>
+<li>Two CW500 units only. The original long tests excluded motor operation, indefinite playback, extended outages and local recording. The tool is unsigned. Keep a legitimate original installation.</li>
+</ul>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Executable</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original</td>
+<td><code>3bfa177157e3e9d1493a903cc20a6f354b32f6ea27f1761bd280a1d660f05e9e</code></td>
+</tr>
+<tr>
+<td>Dual 1.6</td>
+<td><code>cab4b60d750ffd3520a8ecf0ca322cce55e5b3d50653022c59881fb96f1907b0</code></td>
+</tr>
+</tbody>
+</table></div>
+</details><details name="doc"><summary>Build, install and restore</summary><span id="guide"></span><div><h3>1. Build the tool</h3>
+<p>Use Windows 10 or 11 x64, .NET Framework 4.8 and <a href="https://ziglang.org/download/">Zig 0.14.1 for Windows x86_64</a>. Extract the entire archive to a writable folder and run the following command there. If this exact Zig version is on PATH, omit the path argument.</p>
+<pre>.\build.cmd "C:\Tools\zig-0.14.1\zig.exe"</pre>
+<p>Look for <code>PASS  out\CW500-Tool.exe is ready</code>. SKIP means the original application has not been checked. If the build fails, do not run old output. The script compiles the C module and embeds it with the dependency manifest in the C# tool. Keep the out directory private.</p>
+<h3>2. Verify the original</h3>
+<p>Obtain IMI Camera 1.7.9.2 Windows x86 legally. Pair the cameras in Xiaomi Home and use the matching account, region and home. Initialize the original, then close all IMI windows, including the sign-in screen. Allow at least 500 MB for the separate copy. Adjust the path below to match your installation.</p>
+<pre>.\verify.cmd "C:\Program Files (x86)\IMI\IMI Camera\IMI Camera.exe"</pre>
+<p>This checks the in-memory copy, 559 dependencies and local model profile. It does not create a shortcut, sign in or test playback. Without an argument it runs only checks independent of IMI. The SHA-256 values below identify the player executables, not the tool. Stop if the original hash differs.</p>
+<section id="hashes"><table>
+<thead>
+<tr>
+<th>Executable</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Original IMI 1.7.9.2 x86</td>
+<td><code>3bfa177157e3e9d1493a903cc20a6f354b32f6ea27f1761bd280a1d660f05e9e</code></td>
+</tr>
+<tr>
+<td>Local dual copy 1.6</td>
+<td><code>cab4b60d750ffd3520a8ecf0ca322cce55e5b3d50653022c59881fb96f1907b0</code></td>
+</tr>
+</tbody>
+</table></section>
+<h3>3. Apply and start</h3>
+<p>Exit earlier copies and login windows. Installations created by the 1.3–1.5 tools can be upgraded in place. Restore 1.0–1.2 using the matching old tool first. Manage manually created copies separately.</p>
+<p>Open <code>out\CW500-Tool.exe</code>, select the original installation folder and use the one-click apply button. Launch the new CW500 desktop shortcut. Sign in only through the IMI window. Run one copy at a time. Both the tool and its modified player are unsigned. Check warnings and file origins before proceeding.</p>
+<h3>4. Check both lenses</h3>
+<p>The tested model is <code>isa.camera.500dh</code>. Select all rooms and wait about 30 seconds. The left tile controls the movable lens. The right tile uses the fixed lens with sound off by default. Check each tile’s footage and clock independently. Turn on sound for one tile at a time. Use the live button to cancel a pending seek.</p>
+<p>Seek on the fixed lens first, wait at least 30 seconds after playback stabilizes, then seek on its paired PTZ lens. Avoid repeated reconnects. A card index normally refreshes about every three minutes. Unlisted times may wait up to about four minutes. Very recent requests may return to live video.</p>
+<p>Allow about 23 seconds of media to buffer. If a stream starts poorly or stalls, leave it visible. After about 40 seconds without startup progress or a fixed-lens stall of about 44 seconds, the player may return to live, wait at least 35 seconds and retry once. If it fails, leave it live and check the network.</p>
+<p>For high CPU usage, close the copy and review hardware decoding in the copy’s setting.ini. Preserve the original value before changing HardwareAcceleration to 2. Restore the previous value if display problems occur. Never change the original installation. The initial layout counts all visible lenses and supports 1, 4, 6 or 9 tiles with paging.</p>
+<p>Playback runs at normal speed. Short gaps in audio may be preserved as silence for up to 15 seconds. An empty buffer can pause a single tile for about 20–25 seconds or longer. See <a href="#results">the remote tests</a> for the comparison with the original playback engine.</p>
+<h3>5. Restore</h3><p>Close all copy and login windows, wait about 30 seconds and use the restore button in the 1.6 tool. It removes only recognized 1.3–1.6 installations and their shortcuts. Keep any unrecognized or modified files safe. If files are locked, exit the application and try again. Restore before updating the original application.</p>
+<h3>6. Scope and privacy</h3><p>The tool creates a separate player and local read-only model profile. Remote profile updates are disabled in the copy. The original installation and system hosts file remain unchanged. Do not redistribute output, vendor files, login data, footage or logs. See the <a href="#license-text">personal license</a> for permitted use. The original Traditional Chinese README and full test notes are included in the ZIP.</p></div></details></section></main>
+<div class="wrap"><footer><span>CW500 Dual Patch 1.6 · Personal, noncommercial research</span><a href="#top">Back to top ↑</a></footer></div><script>const player=document.querySelector('#demo video');
+const links=document.querySelectorAll('.language a');
+function updateLinks(){
+ const box=player.getBoundingClientRect();
+ const visible=box.top<innerHeight && box.bottom>0;
+ const inDemo=document.getElementById('demo').getBoundingClientRect();
+ const hash=visible || (inDemo.top<innerHeight/2 && inDemo.bottom>0) ? '#player' : location.hash;
+ for(const a of links)a.hash=hash;
+}
+addEventListener('scroll',updateLinks,{passive:true});
+addEventListener('hashchange',updateLinks);
+addEventListener('load',updateLinks);
+updateLinks();
+const handoffKey='cw500-1.6-language';
+for(const link of links){
+ link.addEventListener('click',event=>{
+  if(event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+  if(link.pathname===location.pathname){event.preventDefault();return;}
+  updateLinks();
+  const state={target:link.pathname,at:Date.now(),time:player.currentTime,
+    playing:!player.paused&&!player.ended,muted:player.muted,volume:player.volume,rate:player.playbackRate};
+  try{sessionStorage.setItem(handoffKey,JSON.stringify(state));}catch{}
+ });
+}
+function resumeLanguage(){
+ let s;
+ try{
+  s=JSON.parse(sessionStorage.getItem(handoffKey));
+  sessionStorage.removeItem(handoffKey);
+ }catch{return;}
+ if(!s || s.target!==location.pathname || Date.now()-s.at>30000 || !Number.isFinite(s.time))return;
+ player.muted=s.muted;
+ player.volume=s.volume;
+ player.playbackRate=s.rate;
+ const restore=()=>{
+  player.currentTime=Math.min(player.duration,Math.max(0,s.time));
+  if(s.playing)player.play().catch(()=>{});
+  else player.pause();
+ };
+ if(player.readyState>=1)restore();
+ else player.addEventListener('loadedmetadata',restore,{once:true});
+}
+resumeLanguage();</script></body></html>

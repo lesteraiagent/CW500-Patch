@@ -1,0 +1,6 @@
+* text=auto
+*.cmd text eol=crlf
+*.cs text eol=lf
+*.c text eol=lf
+*.sha256 text eol=lf
+*.md text eol=lf
