@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rLdW7fQu3NWhpHkfrR6fS4KsMYAR+QQmtpnXgHhZxEk='; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-prk+dEvZut63TtPQrRgutrDgR/qwg8LCqvL9B6AMzQ0='; img-src 'self' file:; media-src 'self' file:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>CW500 Dual 1.6 | Four independent timelines</title>
 <style>
 :root{--paper:#faf9f5;--ink:#132d31;--teal:#00695d;--muted:#486164;--line:#ccd5d0;--light:#e8f2ee;--mark:#f3b772}
@@ -514,16 +514,7 @@ addEventListener('hashchange',updateLinks);
 addEventListener('load',updateLinks);
 updateLinks();
 const handoffKey='cw500-1.6-language';
-for(const link of links){
- link.addEventListener('click',event=>{
-  if(event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
-  if(link.pathname===location.pathname){event.preventDefault();return;}
-  updateLinks();
-  const state={target:link.pathname,at:Date.now(),time:player.currentTime,
-    playing:!player.paused&&!player.ended,muted:player.muted,volume:player.volume,rate:player.playbackRate};
-  try{sessionStorage.setItem(handoffKey,JSON.stringify(state));}catch{}
- });
-}
+let pending=null;
 function resumeLanguage(){
  let s;
  try{
@@ -531,6 +522,9 @@ function resumeLanguage(){
   sessionStorage.removeItem(handoffKey);
  }catch{return;}
  if(!s || s.target!==location.pathname || Date.now()-s.at>30000 || !Number.isFinite(s.time))return;
+ // Until metadata arrives, the new media element reports zero and paused.
+ // Forward the previous selection if another language is chosen in that gap.
+ pending=s;
  player.muted=s.muted;
  player.volume=s.volume;
  player.playbackRate=s.rate;
@@ -538,8 +532,21 @@ function resumeLanguage(){
   player.currentTime=Math.min(player.duration,Math.max(0,s.time));
   if(s.playing)player.play().catch(()=>{});
   else player.pause();
+  pending=null;
  };
  if(player.readyState>=1)restore();
  else player.addEventListener('loadedmetadata',restore,{once:true});
 }
-resumeLanguage();</script></body></html>
+resumeLanguage();
+for(const link of links){
+ link.addEventListener('click',event=>{
+  if(event.defaultPrevented || event.button!==0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
+  if(link.pathname===location.pathname){event.preventDefault();return;}
+  updateLinks();
+  const state={target:link.pathname,at:Date.now(),
+    time:pending ? pending.time : player.currentTime,
+    playing:pending ? pending.playing : !player.paused&&!player.ended,
+    muted:player.muted,volume:player.volume,rate:player.playbackRate};
+  try{sessionStorage.setItem(handoffKey,JSON.stringify(state));}catch{}
+ });
+}</script></body></html>
